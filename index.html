@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Freedom Calculator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        .tabs {
+            display: flex;
+            background: #eee;
+        }
+        .tab-button {
+            padding: 15px 20px;
+            cursor: pointer;
+            border: none;
+            background: #eee;
+            font-size: 16px;
+            font-weight: 500;
+            color: #555;
+            flex-grow: 1;
+            text-align: center;
+        }
+        .tab-button.active {
+            background: #fff;
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+        }
+        .tab-content {
+            display: none;
+            padding: 25px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        h2 {
+            color: #007bff;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button.calculate {
+            background: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+        }
+        button.calculate:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e6f7ff;
+            border: 1px solid #b3e0ff;
+            border-radius: 4px;
+        }
+        .result h3 {
+            margin-top: 0;
+            color: #0056b3;
+        }
+        .result-item {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .note {
+            font-size: 14px;
+            color: #555;
+            margin-top: 15px;
+        }
+        #advanced-expenses-container, #advanced-goals-container {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+        }
+        .expense-row, .goal-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .expense-row input, .goal-row input {
+            flex: 1;
+            width: auto;
+        }
+        button.add-row {
+            background: #28a745;
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        button.add-row:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-button active" onclick="openTab(event, 'method1')">Method 1: 25X Rule</button>
+            <button class="tab-button" onclick="openTab(event, 'method2')">Method 2: Calculator</button>
+            <button class="tab-button" onclick="openTab(event, 'method3')">Method 3: Advanced</button>
+        </div>
+
+        <div id="method1" class="tab-content active">
+            <h2>Method 1: The 25X Rule</h2>
+            <p>A simple rule of thumb to get a quick estimate of your number.</p>
+            <div class="form-group">
+                <label for="m1-expenses">Your Current Annual Expenses (e.g., 600000)</label>
+                <input type="number" id="m1-expenses" value="600000">
+            </div>
+            <div class="form-group">
+                <label for="m1-inflation">Expected Annual Inflation (e.g., 6 for 6%)</label>
+                <input type="number" id="m1-inflation" value="6">
+            </div>
+            <div class="form-group">
+                <label for="m1-years">Years Until Financial Freedom (e.g., 10)</label>
+                <input type="number" id="m1-years" value="10">
+            </div>
+            <button class="calculate" onclick="calculateMethod1()">Calculate</button>
+            <div id="m1-result" class="result" style="display:none;"></div>
+        </div>
+
+        <div id="method2" class="tab-content">
+            <h2>Method 2: Standard Retirement Calculator</h2>
+            <p>A more detailed calculation to project your savings vs. your required corpus.</p>
+            <div class="form-group">
+                <label for="m2-current-age">Current Age</label>
+                <input type="number" id="m2-current-age" value="30">
+            </div>
+            <div class="form-group">
+                <label for="m2-freedom-age">Target Freedom Age</label>
+                <input type="number" id="m2-freedom-age" value="50">
+            </div>
+            <div class="form-group">
+                <label for="m2-life-expectancy">Life Expectancy</label>
+                <input type="number" id="m2-life-expectancy" value="85">
+            </div>
+            <div class="form-group">
+                <label for="m2-monthly-expenses">Current Monthly Expenses</label>
+                <input type="number" id="m2-monthly-expenses" value="50000">
+            </div>
+            <div class="form-group">
+                <label for="m2-current-savings">Current Savings/Investments</label>
+                <input type="number" id="m2-current-savings" value="1000000">
+            </div>
+            <div class="form-group">
+                <label for="m2-monthly-investment">Monthly Investment</label>
+                <input type="number" id="m2-monthly-investment" value="25000">
+            </div>
+            <div class="form-group">
+                <label for="m2-pre-return">Expected Return (Pre-Freedom) (% p.a.)</label>
+                <input type="number" id="m2-pre-return" value="10">
+            </div>
+            <div class="form-group">
+                <label for="m2-post-return">Expected Return (Post-Freedom) (% p.a.)</label>
+                <input type="number" id="m2-post-return" value="8">
+            </div>
+            <div class="form-group">
+                <label for="m2-inflation">Expected Inflation (% p.a.)</label>
+                <input type="number" id="m2-inflation" value="6">
+            </div>
+            <button class="calculate" onclick="calculateMethod2()">Calculate</button>
+            <div id="m2-result" class="result" style="display:none;"></div>
+        </div>
+
+        <div id="method3" class="tab-content">
+            <h2>Method 3: Advanced (Goal Seek)</h2>
+            <p>The most detailed, cash-flow-based approach. This calculates the *exact* starting corpus you need to last your lifetime, based on detailed expenses.</p>
+            
+            <h3>General Assumptions</h3>
+            <div class="form-group">
+                <label for="m3-current-age">Current Age</label>
+                <input type="number" id="m3-current-age" value="30">
+            </div>
+            <div class="form-group">
+                <label for="m3-life-expectancy">Life Expectancy</label>
+                <input type="number" id="m3-life-expectancy" value="85">
+            </div>
+            <div class="form-group">
+                <label for="m3-post-return">Expected Post-Tax Return (% p.a.)</label>
+                <input type="number" id="m3-post-return" value="8">
+            </div>
+            <div class="form-group">
+                <label for="m3-buffer">Safety Buffer (% of annual expenses)</label>
+                <input type="number" id="m3-buffer" value="15">
+            </div>
+
+            <h3>Regular Annual Expenses (at Current Age)</h3>
+            <div id="advanced-expenses-container">
+                </div>
+            <button class="add-row" onclick="addExpenseRow()">+ Add Regular Expense</button>
+
+            <h3>One-Time Future Expenses (in Today's Value)</h3>
+            <div id="advanced-goals-container">
+                </div>
+            <button class="add-row" onclick="addGoalRow()">+ Add One-Time Goal</button>
+
+            <br><br>
+            <button class="calculate" id="m3-calculate-btn" onclick="calculateMethod3()">Calculate My Freedom Number</button>
+            <div id="m3-result" class="result" style="display:none;"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Utility Functions ---
+        const formatter = new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: 'INR',
+            maximumFractionDigits: 0,
+        });
+
+        function parseNum(id) {
+            return parseFloat(document.getElementById(id).value) || 0;
+        }
+
+        // --- Tab Navigation ---
+        function openTab(evt, tabName) {
+            let i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tab-button");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+
+        // --- Method 1: 25X Rule ---
+        function calculateMethod1() {
+            const expenses = parseNum('m1-expenses');
+            const inflation = parseNum('m1-inflation') / 100;
+            const years = parseNum('m1-years');
+
+            const futureExpenses = expenses * Math.pow(1 + inflation, years);
+            
+            const num25x = futureExpenses * 25;
+            const num30x = futureExpenses * 30;
+            const num50x = futureExpenses * 50;
+
+            const resultDiv = document.getElementById('m1-result');
+            resultDiv.innerHTML = `
+                <h3>Your Freedom Numbers</h3>
+                <p class="note">Your annual expenses of ${formatter.format(expenses)} will become ${formatter.format(futureExpenses)} in ${years} years.</p>
+                <div class="result-item"><strong>25X Rule:</strong> ${formatter.format(num25x)}</div>
+                <div class="result-item"><strong>30X Rule (Safer):</strong> ${formatter.format(num30x)}</div>
+                <div class="result-item"><strong>50X Rule (Most Conservative):</strong> ${formatter.format(num50x)}</div>
+            `;
+            resultDiv.style.display = 'block';
+        }
+
+        // --- Method 2: Standard Calculator ---
+        function calculateMethod2() {
+            const currentAge = parseNum('m2-current-age');
+            const freedomAge = parseNum('m2-freedom-age');
+            const lifeExpectancy = parseNum('m2-life-expectancy');
+            const monthlyExpenses = parseNum('m2-monthly-expenses');
+            const currentSavings = parseNum('m2-current-savings');
+            const monthlyInvestment = parseNum('m2-monthly-investment');
+            const preReturn = parseNum('m2-pre-return') / 100;
+            const postReturn = parseNum('m2-post-return') / 100;
+            const inflation = parseNum('m2-inflation') / 100;
+
+            const yearsToFreedom = freedomAge - currentAge;
+            const yearsInRetirement = lifeExpectancy - freedomAge;
+
+            // 1. Calculate Required Corpus at Freedom Age
+            const firstYearAnnualExpense = (monthlyExpenses * 12) * Math.pow(1 + inflation, yearsToFreedom);
+            
+            // Using the formula for PV of a growing annuity
+            let requiredCorpus;
+            if (postReturn === inflation) {
+                // Special case to avoid division by zero
+                requiredCorpus = firstYearAnnualExpense * yearsInRetirement;
+            } else {
+                const r = postReturn;
+                const g = inflation;
+                const n = yearsInRetirement;
+                requiredCorpus = firstYearAnnualExpense * (1 - Math.pow((1 + g) / (1 + r), n)) / (r - g) * (1 + r);
+            }
+            
+            // 2. Calculate Projected Savings at Freedom Age
+            // Future Value of current savings
+            const fvCurrentSavings = currentSavings * Math.pow(1 + preReturn, yearsToFreedom);
+            
+            // Future Value of monthly investments (SIP)
+            const monthlyPreReturn = preReturn / 12;
+            const nper = yearsToFreedom * 12;
+            const fvMonthlyInvestments = monthlyInvestment * (Math.pow(1 + monthlyPreReturn, nper) - 1) / monthlyPreReturn * (1 + monthlyPreReturn);
+
+            const totalProjectedSavings = fvCurrentSavings + fvMonthlyInvestments;
+
+            // 3. Calculate the Gap
+            const gap = totalProjectedSavings - requiredCorpus;
+
+            const resultDiv = document.getElementById('m2-result');
+            resultDiv.innerHTML = `
+                <h3>Your Financial Freedom Plan</h3>
+                <div class="result-item">Required Freedom Number: ${formatter.format(requiredCorpus)}</div>
+                <p class="note">This is the amount you need to have saved by age ${freedomAge} to last until age ${lifeExpectancy}.</p>
+                <div class="result-item">Your Projected Savings: ${formatter.format(totalProjectedSavings)}</div>
+                <p class="note">Based on your current savings and monthly investments.</p>
+                <hr>
+                <div class="result-item" style="color: ${gap >= 0 ? 'green' : 'red'};">
+                    ${gap >= 0 ? 'Surplus:' : 'Shortfall:'} ${formatter.format(gap)}
+                </div>
+            `;
+            resultDiv.style.display = 'block';
+        }
+
+        // --- Method 3: Advanced ---
+        
+        function addExpenseRow() {
+            const container = document.getElementById('advanced-expenses-container');
+            const row = document.createElement('div');
+            row.className = 'expense-row';
+            row.innerHTML = `
+                <input type="text" placeholder="Category (e.g., Household)" class="m3-expense-name">
+                <input type="number" placeholder="Current Annual Amount" class="m3-expense-amount">
+                <input type="number" placeholder="Growth Rate %" class="m3-expense-growth">
+                <input type="number" placeholder="Stop Age (e.g., 85)" class="m3-expense-stop">
+            `;
+            container.appendChild(row);
+        }
+
+        function addGoalRow() {
+            const container = document.getElementById('advanced-goals-container');
+            const row = document.createElement('div');
+            row.className = 'goal-row';
+            row.innerHTML = `
+                <input type="text" placeholder="Goal (e.g., Child's Wedding)" class="m3-goal-name">
+                <input type="number" placeholder="Amount (Today's Value)" class="m3-goal-amount">
+                <input type="number" placeholder="Age it Occurs" class="m3-goal-age">
+                <input type="number" placeholder="Inflation %" class="m3-goal-inflation">
+            `;
+            container.appendChild(row);
+        }
+
+        // Add initial rows for user
+        document.addEventListener('DOMContentLoaded', () => {
+            addExpenseRow();
+            addGoalRow();
+        });
+
+        // The "Goal Seek" function
+        function calculateFinalCorpus(startingCapital, inputs) {
+            let currentCorpus = startingCapital;
+            
+            for (let age = inputs.currentAge; age <= inputs.lifeExpectancy; age++) {
+                if (currentCorpus < 0) return -1; // Ran out of money
+
+                const yearsElapsed = age - inputs.currentAge;
+                
+                // 1. Calculate returns
+                const returns = currentCorpus * inputs.postReturn;
+
+                // 2. Calculate expenses for this year
+                let totalExpenses = 0;
+                
+                // Regular expenses
+                inputs.regularExpenses.forEach(exp => {
+                    if (age <= exp.stopAge) {
+                        totalExpenses += exp.amount * Math.pow(1 + exp.growth, yearsElapsed);
+                    }
+                });
+
+                // One-time goals
+                inputs.oneTimeGoals.forEach(goal => {
+                    if (age === goal.age) {
+                        const yearsToGoal = goal.age - inputs.currentAge;
+                        totalExpenses += goal.amount * Math.pow(1 + goal.inflation, yearsToGoal);
+                    }
+                });
+
+                // 3. Add buffer
+                const totalWithBuffer = totalExpenses * (1 + inputs.buffer);
+
+                // 4. Update corpus
+                currentCorpus = currentCorpus + returns - totalWithBuffer;
+            }
+            
+            return currentCorpus; // Return the final corpus at life expectancy
+        }
+
+        function calculateMethod3() {
+            const calcBtn = document.getElementById('m3-calculate-btn');
+            calcBtn.disabled = true;
+            calcBtn.textContent = 'Calculating...';
+
+            const m3ResultDiv = document.getElementById('m3-result');
+            m3ResultDiv.style.display = 'none';
+
+            // Use setTimeout to allow the UI to update before the heavy calculation
+            setTimeout(() => {
+                // 1. Gather all inputs
+                const inputs = {
+                    currentAge: parseNum('m3-current-age'),
+                    lifeExpectancy: parseNum('m3-life-expectancy'),
+                    postReturn: parseNum('m3-post-return') / 100,
+                    buffer: parseNum('m3-buffer') / 100,
+                    regularExpenses: [],
+                    oneTimeGoals: []
+                };
+
+                document.querySelectorAll('.expense-row').forEach(row => {
+                    inputs.regularExpenses.push({
+                        name: row.querySelector('.m3-expense-name').value,
+                        amount: parseFloat(row.querySelector('.m3-expense-amount').value) || 0,
+                        growth: (parseFloat(row.querySelector('.m3-expense-growth').value) || 0) / 100,
+                        stopAge: parseFloat(row.querySelector('.m3-expense-stop').value) || inputs.lifeExpectancy
+                    });
+                });
+
+                document.querySelectorAll('.goal-row').forEach(row => {
+                    inputs.oneTimeGoals.push({
+                        name: row.querySelector('.m3-goal-name').value,
+                        amount: parseFloat(row.querySelector('.m3-goal-amount').value) || 0,
+                        age: parseFloat(row.querySelector('.m3-goal-age').value) || 0,
+                        inflation: (parseFloat(row.querySelector('.m3-goal-inflation').value) || 0) / 100
+                    });
+                });
+
+                // 2. Perform Bisection Method (Goal Seek)
+                let low = 0;
+                let high = 500000000; // 50 Crore upper bound
+                let mid, finalCorpus;
+                let iterations = 0;
+
+                while (high - low > 1 && iterations < 100) { // Precision of 1 Rupee
+                    mid = (low + high) / 2;
+                    finalCorpus = calculateFinalCorpus(mid, inputs);
+                    
+                    if (finalCorpus > 0) {
+                        high = mid; // Had too much money, need less starting capital
+                    } else {
+                        low = mid; // Ran out of money, need more starting capital
+                    }
+                    iterations++;
+                }
+
+                const freedomNumber = high;
+
+                // 3. Display Result
+                m3ResultDiv.innerHTML = `
+                    <h3>Your Financial Freedom Number</h3>
+                    <div class="result-item">${formatter.format(freedomNumber)}</div>
+                    <p class="note">This is the corpus you need at Age ${inputs.currentAge} to cover all your specified expenses until Age ${inputs.lifeExpectancy}, assuming a ${inputs.postReturn * 100}% post-tax return.</p>
+                `;
+                m3ResultDiv.style.display = 'block';
+
+                calcBtn.disabled = false;
+                calcBtn.textContent = 'Calculate My Freedom Number';
+            }, 100); // 100ms delay
+        }
+
+    </script>
+</body>
+</html>
